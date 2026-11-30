@@ -1,0 +1,20 @@
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:ods="http://datos.gob.es/ods/">
+  <rdf:Description rdf:about="http://datos.gob.es/ods/registro_1">
+    <ods:DATO1>ODS-13</ods:DATO1>
+    <ods:DATO2>Espana</ods:DATO2>
+    <ods:DATO3>2024</ods:DATO3>
+    <ods:DATO4>Emisiones CO2</ods:DATO4>
+    <ods:DATO5>Sector Transporte</ods:DATO5>
+    <ods:DATO6>125.40</ods:DATO6>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://datos.gob.es/ods/registro_2">
+    <ods:DATO1>ODS-13</ods:DATO1>
+    <ods:DATO2>Espana</ods:DATO2>
+    <ods:DATO3>2024</ods:DATO3>
+    <ods:DATO4>Emisiones CO2</ods:DATO4>
+    <ods:DATO5>Sector Industria</ods:DATO5>
+    <ods:DATO6>98.15</ods:DATO6>
+  </rdf:Description>
+</rdf:RDF>

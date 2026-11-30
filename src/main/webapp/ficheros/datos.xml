@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<registros>
+  <registro>
+    <DATO1>ODS-13</DATO1>
+    <DATO2>Espana</DATO2>
+    <DATO3>2024</DATO3>
+    <DATO4>Emisiones CO2</DATO4>
+    <DATO5>Sector Transporte</DATO5>
+    <DATO6>125.40</DATO6>
+  </registro>
+  <registro>
+    <DATO1>ODS-13</DATO1>
+    <DATO2>Espana</DATO2>
+    <DATO3>2024</DATO3>
+    <DATO4>Emisiones CO2</DATO4>
+    <DATO5>Sector Industria</DATO5>
+    <DATO6>98.15</DATO6>
+  </registro>
+</registros>

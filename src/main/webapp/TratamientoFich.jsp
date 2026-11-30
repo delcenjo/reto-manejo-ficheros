@@ -5,7 +5,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Tratamiento de ficheros</title>
-<link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 <h1>TRATAMIENTO FICHEROS</h1>
