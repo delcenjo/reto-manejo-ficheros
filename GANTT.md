@@ -21,6 +21,8 @@
 
 ## Diagrama de Gantt
 
+![Diagrama de Gantt](gantt.png)
+
 | Tarea / Miembro | 25 Nov | 26 Nov | 27 Nov | 28 Nov | 29 Nov | 30 Nov |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Formulario `TratamientoFich.jsp` (Diego) | ████ | ████ | | | | |
