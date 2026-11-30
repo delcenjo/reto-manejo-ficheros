@@ -1,43 +1,42 @@
 package gregoriofer.local.service;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.util.ArrayList;
-import java.util.List;
-
-import gregoriofer.local.model.Registro;
 
 public class CsvService {
 
-    public List<Registro> leer(String rutaFichero) throws IOException {
-        List<Registro> registros = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(rutaFichero))) {
-            String linea;
-            br.readLine();
-            while ((linea = br.readLine()) != null) {
-                String[] campos = linea.split(";");
-                if (campos.length >= 4) {
-                    Registro r = new Registro();
-                    r.setIndicador(campos[0].trim());
-                    r.setPais(campos[1].trim());
-                    r.setValor(Double.parseDouble(campos[2].trim()));
-                    r.setAnio(Integer.parseInt(campos[3].trim()));
-                    registros.add(r);
-                }
+    public ArrayList<String[]> leer(File fichero) throws Exception {
+        if (!fichero.exists()) {
+            throw new FileNotFoundException("No existe el archivo CSV");
+        }
+        ArrayList<String[]> filas = new ArrayList<>();
+        BufferedReader br = new BufferedReader(new FileReader(fichero));
+        String linea = br.readLine();
+
+        while ((linea = br.readLine()) != null) {
+            if (!linea.trim().isEmpty()) {
+                filas.add(linea.split(";"));
             }
         }
-        return registros;
+        br.close();
+        return filas;
     }
 
-    public void escribir(String rutaFichero, List<Registro> registros) throws IOException {
-        File f = new File(rutaFichero);
-        boolean nuevo = !f.exists() || f.length() == 0;
-        try (PrintWriter pw = new PrintWriter(new FileWriter(rutaFichero, true))) {
-            if (nuevo) {
-                pw.println("indicador;pais;valor;anio");
-            }
-            for (Registro r : registros) {
-                pw.println(r.getIndicador() + ";" + r.getPais() + ";" + r.getValor() + ";" + r.getAnio());
-            }
+    public void escribir(File fichero, String[] datos, String[] columnas) throws Exception {
+        boolean existe = fichero.exists() && fichero.length() > 0;
+        BufferedWriter bw = new BufferedWriter(new FileWriter(fichero, true));
+
+        if (!existe) {
+            bw.write(String.join(";", columnas));
+            bw.newLine();
         }
+        bw.write(String.join(";", datos));
+        bw.newLine();
+        bw.close();
     }
 }
