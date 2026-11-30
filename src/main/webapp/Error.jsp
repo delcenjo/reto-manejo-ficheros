@@ -10,7 +10,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Error</title>
-<link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 <h1 style="color: red; text-align: center;">TIPO DE ERROR</h1>
