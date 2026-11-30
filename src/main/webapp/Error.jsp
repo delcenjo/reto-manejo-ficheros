@@ -11,6 +11,7 @@
 <meta charset="UTF-8">
 <title>Error</title>
 </head>
+//
 <body>
 <h1 style="color: red; text-align: center;">TIPO DE ERROR</h1>
 <p style="text-align: center; font-size: 18px; color: #333;"><strong><%= tipoError %></strong></p>
