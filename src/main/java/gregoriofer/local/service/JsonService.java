@@ -1,39 +1,63 @@
 package gregoriofer.local.service;
 
-import java.io.*;
-import java.lang.reflect.Type;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.util.ArrayList;
-import java.util.List;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
-
-import gregoriofer.local.model.Registro;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 public class JsonService {
 
-    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-
-    public List<Registro> leer(String rutaFichero) throws IOException {
-        try (Reader reader = new FileReader(rutaFichero)) {
-            Type tipo = new TypeToken<List<Registro>>(){}.getType();
-            List<Registro> registros = gson.fromJson(reader, tipo);
-            return registros != null ? registros : new ArrayList<>();
+    public ArrayList<String[]> leer(File fichero, String[] columnas) throws Exception {
+        if (!fichero.exists()) {
+            throw new FileNotFoundException("No existe el archivo JSON");
         }
+        ArrayList<String[]> filas = new ArrayList<>();
+        JsonArray array;
+        try (FileReader fr = new FileReader(fichero)) {
+            array = JsonParser.parseReader(fr).getAsJsonArray();
+        }
+
+        for (int i = 0; i < array.size(); i++) {
+            JsonObject obj = array.get(i).getAsJsonObject();
+            String[] datosFila = new String[6];
+            for (int j = 0; j < 6; j++) {
+                if (obj.get(columnas[j]) != null) {
+                    datosFila[j] = obj.get(columnas[j]).getAsString();
+                } else {
+                    datosFila[j] = "";
+                }
+            }
+            filas.add(datosFila);
+        }
+        return filas;
     }
 
-    public void escribir(String rutaFichero, List<Registro> registros) throws IOException {
-        List<Registro> existentes;
-        File f = new File(rutaFichero);
-        if (f.exists() && f.length() > 0) {
-            existentes = leer(rutaFichero);
+    public void escribir(File fichero, String[] datos, String[] columnas) throws Exception {
+        JsonArray array;
+        if (fichero.exists() && fichero.length() > 0) {
+            try (FileReader fr = new FileReader(fichero)) {
+                array = JsonParser.parseReader(fr).getAsJsonArray();
+            }
         } else {
-            existentes = new ArrayList<>();
+            array = new JsonArray();
         }
-        existentes.addAll(registros);
-        try (Writer writer = new FileWriter(rutaFichero)) {
-            gson.toJson(existentes, writer);
+
+        JsonObject nuevo = new JsonObject();
+        for (int i = 0; i < 6; i++) {
+            nuevo.addProperty(columnas[i], datos[i]);
+        }
+        array.add(nuevo);
+
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        try (FileWriter fw = new FileWriter(fichero)) {
+            gson.toJson(array, fw);
         }
     }
 }

@@ -1,8 +1,8 @@
 package gregoriofer.local.service;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
-import java.util.List;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -12,73 +12,63 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
-import org.w3c.dom.*;
-
-import gregoriofer.local.model.Registro;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 public class XmlService {
 
-    public List<Registro> leer(String rutaFichero) throws Exception {
-        List<Registro> registros = new ArrayList<>();
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        Document doc = builder.parse(new File(rutaFichero));
-        doc.getDocumentElement().normalize();
-
-        NodeList nodos = doc.getElementsByTagName("registro");
-        for (int i = 0; i < nodos.getLength(); i++) {
-            Element elem = (Element) nodos.item(i);
-            Registro r = new Registro();
-            r.setIndicador(elem.getElementsByTagName("indicador").item(0).getTextContent());
-            r.setPais(elem.getElementsByTagName("pais").item(0).getTextContent());
-            r.setValor(Double.parseDouble(elem.getElementsByTagName("valor").item(0).getTextContent()));
-            r.setAnio(Integer.parseInt(elem.getElementsByTagName("anio").item(0).getTextContent()));
-            registros.add(r);
+    public ArrayList<String[]> leer(File fichero, String[] columnas) throws Exception {
+        if (!fichero.exists()) {
+            throw new FileNotFoundException("No existe el archivo XML");
         }
-        return registros;
+        ArrayList<String[]> filas = new ArrayList<>();
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        DocumentBuilder db = dbf.newDocumentBuilder();
+        Document doc = db.parse(fichero);
+
+        NodeList listaRegistros = doc.getElementsByTagName("registro");
+        for (int i = 0; i < listaRegistros.getLength(); i++) {
+            Element reg = (Element) listaRegistros.item(i);
+            String[] datosFila = new String[6];
+            for (int j = 0; j < 6; j++) {
+                NodeList nodoCampo = reg.getElementsByTagName(columnas[j]);
+                if (nodoCampo.getLength() > 0) {
+                    datosFila[j] = nodoCampo.item(0).getTextContent();
+                } else {
+                    datosFila[j] = "";
+                }
+            }
+            filas.add(datosFila);
+        }
+        return filas;
     }
 
-    public void escribir(String rutaFichero, List<Registro> registros) throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder builder = factory.newDocumentBuilder();
+    public void escribir(File fichero, String[] datos, String[] columnas) throws Exception {
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        DocumentBuilder db = dbf.newDocumentBuilder();
         Document doc;
         Element raiz;
 
-        File f = new File(rutaFichero);
-        if (f.exists()) {
-            doc = builder.parse(f);
+        if (fichero.exists() && fichero.length() > 0) {
+            doc = db.parse(fichero);
             raiz = doc.getDocumentElement();
         } else {
-            doc = builder.newDocument();
+            doc = db.newDocument();
             raiz = doc.createElement("registros");
             doc.appendChild(raiz);
         }
 
-        for (Registro r : registros) {
-            Element elem = doc.createElement("registro");
-
-            Element indicador = doc.createElement("indicador");
-            indicador.setTextContent(r.getIndicador());
-            elem.appendChild(indicador);
-
-            Element pais = doc.createElement("pais");
-            pais.setTextContent(r.getPais());
-            elem.appendChild(pais);
-
-            Element valor = doc.createElement("valor");
-            valor.setTextContent(String.valueOf(r.getValor()));
-            elem.appendChild(valor);
-
-            Element anio = doc.createElement("anio");
-            anio.setTextContent(String.valueOf(r.getAnio()));
-            elem.appendChild(anio);
-
-            raiz.appendChild(elem);
+        Element nuevoReg = doc.createElement("registro");
+        for (int i = 0; i < 6; i++) {
+            Element campo = doc.createElement(columnas[i]);
+            campo.setTextContent(datos[i]);
+            nuevoReg.appendChild(campo);
         }
+        raiz.appendChild(nuevoReg);
 
-        TransformerFactory tf = TransformerFactory.newInstance();
-        Transformer transformer = tf.newTransformer();
-        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-        transformer.transform(new DOMSource(doc), new StreamResult(f));
+        Transformer tf = TransformerFactory.newInstance().newTransformer();
+        tf.setOutputProperty(OutputKeys.INDENT, "yes");
+        tf.transform(new DOMSource(doc), new StreamResult(fichero));
     }
 }

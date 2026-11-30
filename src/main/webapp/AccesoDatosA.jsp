@@ -1,10 +1,8 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-    pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.List" %>
 <%@ page import="java.util.ArrayList" %>
 
 <%!
-    // Método auxiliar para evitar problemas básicos de HTML con los datos mostrados
     private String correctorDatosHtml(String valor) {
         if (valor == null) return "";
 
@@ -17,17 +15,15 @@
 %>
 
 <%
-    // Datos recibidos desde ServletFich.java
     List<String> encabezado = (List<String>) request.getAttribute("strEncabeado");
     List<List<String>> datosCuerpo = (List<List<String>>) request.getAttribute("datosTabla");
 
-    // si los servlets no envían datos, evitamos un posible  NullPointerException aquí
     if (encabezado == null) {
-    	encabezado = new ArrayList<String>();
+        encabezado = new ArrayList<String>();
     }
 
     if (datosCuerpo == null) {
-    	datosCuerpo = new ArrayList<List<String>>();
+        datosCuerpo = new ArrayList<List<String>>();
     }
 %>
 
@@ -36,6 +32,7 @@
 <head>
 <meta charset="UTF-8">
 <title>DATOS</title>
+<link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 
@@ -45,14 +42,13 @@
     <%
         if (encabezado.isEmpty()) {
     %>
-        <p>No hay datos disponibles para mostrar.</p>
+        <p style="text-align: center;">No hay datos disponibles para mostrar.</p>
     <%
         } else {
     %>
-        <table border="1">
+        <table border="1" align="center" cellpadding="5" cellspacing="0">
             <tr>
                 <%
-                    // Cabeceras de la tabla
                     for (String cabeza : encabezado) {
                 %>
                     <th><%= correctorDatosHtml(cabeza) %></th>
@@ -65,11 +61,10 @@
                 if (datosCuerpo.isEmpty()) {
             %>
                 <tr>
-                    <td colspan="<%= encabezado.size() %>">No hay registros disponibles.</td>
+                    <td colspan="<%= encabezado.size() %>" align="center">No hay registros disponibles.</td>
                 </tr>
             <%
                 } else {
-                    // Filas de datos
                     for (List<String> fila : datosCuerpo) {
             %>
                 <tr>
@@ -91,6 +86,10 @@
     <%
         }
     %>
+
+    <p style="text-align: center; margin-top: 25px;">
+        <a href="TratamientoFich.jsp">Volver al formulario</a>
+    </p>
 
 </body>
 </html>

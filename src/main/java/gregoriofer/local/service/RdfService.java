@@ -1,68 +1,69 @@
 package gregoriofer.local.service;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.util.ArrayList;
-import java.util.List;
 
-import org.apache.jena.rdf.model.*;
-
-import gregoriofer.local.model.Registro;
+import org.apache.jena.rdf.model.Model;
+import org.apache.jena.rdf.model.ModelFactory;
+import org.apache.jena.rdf.model.Property;
+import org.apache.jena.rdf.model.ResIterator;
+import org.apache.jena.rdf.model.Resource;
+import org.apache.jena.rdf.model.Statement;
 
 public class RdfService {
 
-    private static final String NS = "http://gregoriofer.local/datos#";
+    private final String ns = "http://datos.gob.es/ods/";
 
-    public List<Registro> leer(String rutaFichero) throws IOException {
-        List<Registro> registros = new ArrayList<>();
-        Model modelo = ModelFactory.createDefaultModel();
-        try (InputStream is = new FileInputStream(rutaFichero)) {
-            modelo.read(is, null, "RDF/XML");
+    public ArrayList<String[]> leer(File fichero, String[] columnas) throws Exception {
+        if (!fichero.exists()) {
+            throw new FileNotFoundException("No existe el archivo RDF");
         }
-
-        Property pIndicador = modelo.createProperty(NS + "indicador");
-        Property pPais = modelo.createProperty(NS + "pais");
-        Property pValor = modelo.createProperty(NS + "valor");
-        Property pAnio = modelo.createProperty(NS + "anio");
+        ArrayList<String[]> filas = new ArrayList<>();
+        Model modelo = ModelFactory.createDefaultModel();
+        try (FileInputStream fis = new FileInputStream(fichero)) {
+            modelo.read(fis, null, "RDF/XML");
+        }
 
         ResIterator iter = modelo.listSubjects();
         while (iter.hasNext()) {
-            Resource recurso = iter.next();
-            Registro r = new Registro();
-            if (recurso.hasProperty(pIndicador))
-                r.setIndicador(recurso.getProperty(pIndicador).getString());
-            if (recurso.hasProperty(pPais))
-                r.setPais(recurso.getProperty(pPais).getString());
-            if (recurso.hasProperty(pValor))
-                r.setValor(recurso.getProperty(pValor).getDouble());
-            if (recurso.hasProperty(pAnio))
-                r.setAnio(recurso.getProperty(pAnio).getInt());
-            registros.add(r);
+            Resource recurso = iter.nextResource();
+            String[] datosFila = new String[6];
+            for (int i = 0; i < 6; i++) {
+                Property prop = modelo.createProperty(ns, columnas[i]);
+                Statement st = recurso.getProperty(prop);
+                if (st != null) {
+                    datosFila[i] = st.getString();
+                } else {
+                    datosFila[i] = "";
+                }
+            }
+            filas.add(datosFila);
         }
-        return registros;
+        return filas;
     }
 
-    public void escribir(String rutaFichero, List<Registro> registros) throws IOException {
+    public void escribir(File fichero, String[] datos, String[] columnas) throws Exception {
         Model modelo = ModelFactory.createDefaultModel();
-        modelo.setNsPrefix("datos", NS);
 
-        File f = new File(rutaFichero);
-        if (f.exists()) {
-            try (InputStream is = new FileInputStream(f)) {
-                modelo.read(is, null, "RDF/XML");
+        if (fichero.exists() && fichero.length() > 0) {
+            try (FileInputStream fis = new FileInputStream(fichero)) {
+                modelo.read(fis, null, "RDF/XML");
             }
+        } else {
+            modelo.setNsPrefix("ods", ns);
         }
 
-        int id = (int) modelo.size() + 1;
-        for (Registro r : registros) {
-            Resource recurso = modelo.createResource(NS + "registro_" + id++);
-            recurso.addProperty(modelo.createProperty(NS + "indicador"), r.getIndicador());
-            recurso.addProperty(modelo.createProperty(NS + "pais"), r.getPais());
-            recurso.addLiteral(modelo.createProperty(NS + "valor"), r.getValor());
-            recurso.addLiteral(modelo.createProperty(NS + "anio"), r.getAnio());
+        Resource nuevoRecurso = modelo.createResource(ns + "registro_" + System.currentTimeMillis());
+        for (int i = 0; i < 6; i++) {
+            Property prop = modelo.createProperty(ns, columnas[i]);
+            nuevoRecurso.addProperty(prop, datos[i]);
         }
 
-        try (OutputStream os = new FileOutputStream(f)) {
-            modelo.write(os, "RDF/XML");
+        try (FileOutputStream fos = new FileOutputStream(fichero)) {
+            modelo.write(fos, "RDF/XML");
         }
     }
 }
