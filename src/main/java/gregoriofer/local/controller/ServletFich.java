@@ -88,7 +88,7 @@ public class ServletFich extends HttpServlet {
 				try {
 					Desktop.getDesktop().open(fichero);
 				} catch (Exception ex) {
-					Runtime.getRuntime().exec("cmd /c start \"\" \"" + fichero.getAbsolutePath() + "\"");
+					new ProcessBuilder("cmd", "/c", "start", "", fichero.getAbsolutePath()).start();
 				}
 			}
 
