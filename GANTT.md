@@ -2,8 +2,8 @@
 
 ## Miembros del equipo
 
-- José Miguel del Río (`delcenjo`)
 - Diego Pintado (`DiegoPintadoGento`)
+- José Miguel del Río (`delcenjo`)
 - David Llorca (`Dllorcal`)
 - David García (`D1234LOL`)
 - Arancha
@@ -12,8 +12,8 @@
 
 | Tarea | Responsable | Rama | Inicio | Fin | Duración | ¿Realizada correctamente? | Estado |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| Inicialización del repo, Maven (`pom.xml`, `.gitignore`, `.gitattributes`) y estructura base de paquetes/servicios (aportación menor) | José Miguel del Río | `main` / `trabajo-delcenjo` | 25/11/2026 | 26/11/2026 | 2 días | Sí | Completada |
 | Formulario principal `TratamientoFich.jsp` (formato, lectura/escritura y campos `DATO1`–`DATO6`) | Diego Pintado | `Diego` | 25/11/2026 | 26/11/2026 | 2 días | Sí | Completada |
+| Inicialización del repo, Maven (`pom.xml`, `.gitignore`, `.gitattributes`) y estructura base de paquetes y servicios | José Miguel del Río | `main` / `trabajo-delcenjo` | 25/11/2026 | 26/11/2026 | 2 días | Sí | Completada |
 | Controlador `ServletFich.java` (lectura/escritura CSV, XML, JSON, XLS, RDF, validaciones y dependencias Maven) | David Llorca | `DavidLl` | 27/11/2026 | 28/11/2026 | 2 días | Sí | Completada |
 | Vista de resultados `AccesoDatosA.jsp` (tabla dinámica, escape HTML y control de nulos) | David García | `david-gg` | 27/11/2026 | 28/11/2026 | 2 días | Sí | Completada |
 | Vista de errores `Error.jsp` y estilos CSS | Arancha | `arancha` | 29/11/2026 | 30/11/2026 | 2 días | Sí | Completada |
@@ -23,8 +23,8 @@
 
 | Tarea / Miembro | 25 Nov | 26 Nov | 27 Nov | 28 Nov | 29 Nov | 30 Nov |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Repo, Maven y base inicial (José Miguel — menor carga) | ████ | ████ | | | | |
 | Formulario `TratamientoFich.jsp` (Diego) | ████ | ████ | | | | |
+| Repo, Maven y base de servicios (José Miguel) | ████ | ████ | | | | |
 | `ServletFich.java` + `pom.xml` (David Llorca) | | | ████ | ████ | | |
 | Vista `AccesoDatosA.jsp` (David García) | | | ████ | ████ | | |
 | Vista `Error.jsp` y estilos (Arancha) | | | | | ████ | ████ |
